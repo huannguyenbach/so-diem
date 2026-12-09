@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#4fd8c4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sổ điểm">
+  <title>Sổ điểm</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Danh sách bàn đang chơi -->
+  <section id="view-lobby" class="view hidden">
+    <h1>🃏 Sổ điểm</h1>
+    <p class="sub">Chọn bàn của bạn, hoặc tạo bàn mới</p>
+    <div id="lobby-list"></div>
+    <button id="btn-new-table" class="btn primary">➕ Tạo bàn mới</button>
+    <button id="btn-history-lobby" class="btn ghost">📜 Lịch sử</button>
+    <button id="btn-theme-lobby" class="btn ghost">🎨 Đổi màu nền</button>
+    <button id="btn-data-lobby" class="btn ghost">💾 Sao lưu & khôi phục</button>
+  </section>
+
+  <!-- Màn hình nhập tên -->
+  <section id="view-setup" class="view hidden">
+    <h1>🃏 Sổ điểm</h1>
+    <p class="sub">Chọn số người và tên để bắt đầu bàn mới</p>
+    <div id="count-toggle" class="count-toggle">
+      <button data-count="4">4 người</button>
+      <button data-count="5">5 người</button>
+    </div>
+    <div id="roster"></div>
+    <div id="name-inputs"></div>
+    <button id="btn-start" class="btn primary">Bắt đầu</button>
+    <button id="btn-setup-back" class="btn ghost hidden">‹ Danh sách bàn</button>
+    <button id="btn-history-setup" class="btn ghost">📜 Lịch sử</button>
+    <button id="btn-theme-setup" class="btn ghost">🎨 Đổi màu nền</button>
+    <button id="btn-data-setup" class="btn ghost">💾 Sao lưu & khôi phục</button>
+  </section>
+
+  <!-- Bảng điểm -->
+  <section id="view-game" class="view hidden">
+    <header class="game-header">
+      <div class="hdr-left">
+        <button id="btn-lobby" class="icon-btn" title="Đổi bàn">🃏</button>
+        <button id="btn-history" class="icon-btn" title="Lịch sử">📜</button>
+        <button id="btn-theme" class="icon-btn" title="Đổi màu nền">🎨</button>
+      </div>
+      <div class="hdr-center">
+        <div id="round-count" class="count-pill" title="Tổng số ván">0</div>
+      </div>
+      <div class="hdr-right">
+        <button id="sam-count" class="sam-pill" title="Số ván kể từ ván Sâm gần nhất">⚡0</button>
+        <button id="btn-finish" class="finish-btn" title="Kết thúc & lưu vào lịch sử">🏁</button>
+      </div>
+    </header>
+    <div id="totals-row" class="totals-row"></div>
+    <div id="rounds-list" class="rounds-list"></div>
+    <footer class="bottom-bar">
+      <button id="btn-add" class="bar-btn primary">➕ Thêm ván</button>
+    </footer>
+  </section>
+
+  <!-- Lịch sử -->
+  <section id="view-history" class="view hidden">
+    <header>
+      <button id="btn-back">‹</button>
+      <h2>Lịch sử</h2>
+    </header>
+    <div id="history-list"></div>
+  </section>
+
+  <!-- Modal thêm / sửa ván -->
+  <div id="modal-round" class="overlay hidden">
+    <div class="sheet">
+      <h3 id="modal-title">Ván mới</h3>
+      <div id="score-cells" class="score-cells"></div>
+      <div id="sum-line" class="sum-line"></div>
+      <div id="numpad" class="numpad">
+        <button data-k="1" class="k1">1</button>
+        <button data-k="2" class="k2">2</button>
+        <button data-k="3" class="k3">3</button>
+        <button data-k="4" class="k4">4</button>
+        <button data-k="5" class="k5">5</button>
+        <button data-k="6" class="k6">6</button>
+        <button data-k="7" class="k7">7</button>
+        <button data-k="8" class="k8">8</button>
+        <button data-k="9" class="k9">9</button>
+        <button data-k="neg" class="neg fn">±</button>
+        <button data-k="0" class="k0">0</button>
+        <button data-k="del" class="del fn">⌫</button>
+      </div>
+      <label class="sam-toggle"><input type="checkbox" id="chk-sam"> Ván Sâm ⚡</label>
+      <button id="btn-delete-round" class="btn danger-row hidden">🗑 Xóa ván này</button>
+      <div class="sheet-actions">
+        <button id="btn-cancel" class="btn ghost">Hủy</button>
+        <button id="btn-save" class="btn primary" disabled>Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal sao lưu / khôi phục -->
+  <div id="modal-data" class="overlay hidden">
+    <div class="sheet">
+      <h3>💾 Sao lưu & khôi phục</h3>
+      <p id="data-info" class="data-info"></p>
+      <div class="data-actions">
+        <button id="btn-export" class="btn primary">💾 Sao lưu ra file</button>
+        <button id="btn-import" class="btn ghost">📂 Khôi phục từ file</button>
+        <input id="file-import" type="file" accept=".json,application/json" class="hidden">
+      </div>
+      <p class="data-note">Dữ liệu chỉ nằm trên máy này. Thỉnh thoảng sao lưu rồi gửi file qua Zalo hoặc Drive để cất.</p>
+      <div class="sheet-actions">
+        <button id="btn-data-close" class="btn ghost">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
